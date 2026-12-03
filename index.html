@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SMARTGO | Robot Control Center</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --bg: #080d18;
+  --panel: #111a2b;
+  --panel2: #172238;
+  --border: #263650;
+  --text: #edf4ff;
+  --muted: #91a2bb;
+  --blue: #50a8ff;
+  --green: #36d6a0;
+  --red: #ff6579;
+  --yellow: #ffcb70;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, sans-serif;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 5%;
+  border-bottom: 1px solid var(--border);
+  background: #0d1524;
+}
+
+.logo {
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.logo span { color: var(--blue); }
+
+.connection {
+  color: var(--yellow);
+  font-size: 12px;
+  font-weight: 700;
+  background: #332817;
+  padding: 9px 14px;
+  border-radius: 30px;
+}
+
+main {
+  max-width: 1250px;
+  margin: auto;
+  padding: 30px 5%;
+}
+
+.heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+h1 { margin: 0; font-size: 29px; }
+.subtitle { color: var(--muted); margin-top: 8px; font-size: 13px; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  padding: 22px;
+}
+
+.card h3 {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 0 0 18px;
+  font-weight: 600;
+}
+
+.status {
+  display: inline-block;
+  padding: 7px 11px;
+  border-radius: 20px;
+  font-size: 11px;
+  background: #27354b;
+  color: var(--yellow);
+  font-weight: 700;
+}
+
+.big {
+  font-size: 35px;
+  font-weight: 800;
+  margin: 10px 0;
+}
+
+.unit { font-size: 14px; color: var(--muted); }
+
+.sensor-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.sensor {
+  background: var(--panel2);
+  padding: 17px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
+
+.sensor .name {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.sensor .value {
+  font-size: 21px;
+  font-weight: 700;
+  margin-top: 9px;
+}
+
+.blue { color: var(--blue); }
+.green { color: var(--green); }
+.red { color: var(--red); }
+
+.wide { grid-column: 1 / -1; }
+
+.ip-row {
+  display: flex;
+  gap: 10px;
+}
+
+input {
+  width: 100%;
+  min-width: 0;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 12px;
+  color: white;
+  outline: none;
+}
+
+button {
+  border: 0;
+  border-radius: 9px;
+  padding: 12px 17px;
+  background: var(--blue);
+  color: #071321;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:hover { filter: brightness(1.12); }
+
+button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+.control-area {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(3, 65px);
+  gap: 10px;
+}
+
+.controls button {
+  height: 55px;
+  font-size: 20px;
+}
+
+.stop {
+  background: var(--red);
+  color: white;
+}
+
+.blank { visibility: hidden; }
+
+.note {
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 16px;
+  line-height: 1.6;
+}
+
+footer {
+  text-align: center;
+  padding: 30px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+@media(max-width:650px) {
+  .grid { grid-template-columns: 1fr; }
+  .wide { grid-column: auto; }
+  h1 { font-size: 23px; }
+  header { padding: 17px 5%; }
+  .big { font-size: 29px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">SMART<span>GO</span></div>
+  <div class="connection" id="connection">● PREVIEW MODE</div>
+</header>
+
+<main>
+
+  <div class="heading">
+    <div>
+      <h1>Robot Control Center</h1>
+      <div class="subtitle">Intelligent robotics • IoT monitoring • Live control</div>
+    </div>
+    <div class="status">SYSTEM READY FOR CONNECTION</div>
+  </div>
+
+  <div class="grid">
+
+    <section class="card wide">
+      <h3>ESP32 CONNECTION</h3>
+      <div class="ip-row">
+        <input id="espIP" placeholder="ESP32 IP address (e.g. 192.168.4.1)">
+        <button onclick="connectRobot()">Connect</button>
+      </div>
+      <p class="note" id="connectMessage">
+        Website preview only. ESP32 communication will be added in Program 12.
+      </p>
+    </section>
+
+    <section class="card">
+      <h3>ROBOT STATUS</h3>
+      <div class="big blue" id="robotStatus">STANDBY</div>
+      <span class="status">PREVIEW</span>
+      <p class="note">Movement status will update when the ESP32 is connected.</p>
+    </section>
+
+    <section class="card">
+      <h3>FRONT DISTANCE</h3>
+      <div class="big blue" id="frontDistance">-- <span class="unit">cm</span></div>
+      <span class="status">WAITING FOR SENSOR</span>
+    </section>
+
+    <section class="card">
+      <h3>REAR DISTANCE</h3>
+      <div class="big blue" id="rearDistance">-- <span class="unit">cm</span></div>
+      <span class="status">WAITING FOR SENSOR</span>
+    </section>
+
+    <section class="card wide">
+      <h3>OBSTACLE DETECTION</h3>
+      <div class="sensor-grid">
+        <div class="sensor">
+          <div class="name">LEFT IR SENSOR</div>
+          <div class="value green" id="leftIR">CLEAR</div>
+        </div>
+        <div class="sensor">
+          <div class="name">RIGHT IR SENSOR</div>
+          <div class="value green" id="rightIR">CLEAR</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card wide">
+      <h3>MANUAL ROBOT CONTROL</h3>
+      <div class="control-area">
+        <div class="controls">
+          <div class="blank"></div>
+          <button disabled>↑</button>
+          <div class="blank"></div>
+
+          <button disabled>←</button>
+          <button class="stop" disabled>■</button>
+          <button disabled>→</button>
+
+          <div class="blank"></div>
+          <button disabled>↓</button>
+          <div class="blank"></div>
+        </div>
+      </div>
+      <p class="note" style="text-align:center">
+        Controls will be activated after ESP32 communication is implemented and tested.
+      </p>
+    </section>
+
+    <section class="card wide">
+      <h3>SYSTEM INFORMATION</h3>
+      <div class="sensor-grid">
+        <div class="sensor">
+          <div class="name">CONTROLLER</div>
+          <div class="value blue">ESP32</div>
+        </div>
+        <div class="sensor">
+          <div class="name">MOTOR DRIVER</div>
+          <div class="value blue">L298N</div>
+        </div>
+        <div class="sensor">
+          <div class="name">ULTRASONIC SENSORS</div>
+          <div class="value blue">02</div>
+        </div>
+        <div class="sensor">
+          <div class="name">IR SENSORS</div>
+          <div class="value blue">02</div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer>
+  SMARTGO ROBOTICS PROJECT • CLASS XI<br>
+  Intelligent IoT-Based Robot System
+</footer>
+
+<script>
+function connectRobot() {
+  const ip = document.getElementById("espIP").value.trim();
+
+  if (!ip) {
+    document.getElementById("connectMessage").textContent =
+      "Please enter an ESP32 IP address.";
+    return;
+  }
+
+  document.getElementById("connectMessage").textContent =
+    "IP saved for the next integration step: " + ip +
+    ". Live communication is not enabled yet.";
+}
+</script>
+
+</body>
+</html>
